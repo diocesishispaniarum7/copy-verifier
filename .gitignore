@@ -1,21 +1,28 @@
-build/
+# Build
+/build/
+/out/
 build-*/
 build-appimage/
-*.AppImage
-*.user
-CMakeLists.txt.user
 build-windows/
 dist/
+*.AppImage
+/CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
 
-# CMake / Qt Creator
-CMakeUserPresets.json
+# Qt / IDE
+*.user
 *.autosave
+*.qmlc
+*.jsc
+.qtc_clangd/
 .qtcreator/
-
-# KDevelop
+.idea/
 .kdev4/
 *.kdev4
 
-# Sistema
+# OS
 .DS_Store
 Thumbs.db

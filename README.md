@@ -1,65 +1,92 @@
-# Verificador de copias
+# Copy Verifier
 
-Aplicación de escritorio para comprobar que una copia de seguridad está completa y es válida. Compara una carpeta de origen con una de destino y muestra un informe claro de incidencias.
+Read-only desktop application to check that a backup is complete and valid. It compares a source folder against a target folder and presents a clear report of any issues.
 
-## Qué detecta
+- **Project / executable:** `copy-verifier`
+- **Application ID (reverse-DNS):** `io.github.diocesishispaniarum7.CopyVerifier`
+- **Version:** `2.0.0`
+- **Target platforms:** Linux, Windows
+- **UI stack:** Qt Quick (QML) + C++17
+- **License:** MIT (SPDX: `MIT`)
+- **Languages:** English (default), Spanish (`es`), Catalan (`ca`) — switchable in Settings
 
-- Archivos que faltan en el destino.
-- Archivos que solo existen en el destino.
-- Archivos con tamaño distinto.
-- Archivos de 0 bytes.
-- Archivos con el mismo tamaño pero contenido distinto (opción SHA-256).
-- Errores de lectura.
+## What it detects
 
-## Modo de uso (2.0)
+- Missing files in the target.
+- Extra files present only in the target.
+- Size mismatches.
+- Empty (0-byte) files.
+- Content mismatches using SHA-256 (optional).
+- Read errors.
 
-La interfaz tiene un único panel con dos selectores:
+## Usage (2.0)
 
-1. **Fuente**: carpeta local del PC que quieres comprobar (campo con «…» para elegirla).
-2. **Destino**: eliges el tipo (`Carpeta`, `USB / Disco externo` o `Google Drive / OneDrive`) y después la carpeta concreta a comparar. En el caso de USB o disco externo se detectan y montan las unidades, y puedes seleccionar una subcarpeta dentro de ellas; en nube se compara contra la carpeta local sincronizada (conviene esperar a que termine de sincronizar).
+1. **Source:** pick the local folder you want to verify.
+2. **Destination:** choose `Folder`, `USB / external drive`, or `Google Drive / OneDrive` (synced local folder) and select the folder to compare.
+3. Press **Verify copy** and optionally export the report as a `.txt` file.
 
-Se permite guardar un informe `.txt` con el resultado.
+Change the interface language (**English**, **Español**, **Català**) anytime from **Settings**.
 
-## Tecnologías
+## Project structure
 
-- C++17
-- Qt 6 (Core, Gui, Qml, Quick, QuickControls2, Concurrent)
-- QML para la interfaz
-- CMake
-
-## Requisitos
-
-- CMake 3.16 o superior
-- Compilador C++17
-- Qt 6.3 o superior con módulos Core, Gui, Qml, Quick, QuickControls2 y Concurrent
-
-## Compilar y ejecutar
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
-./build/VerificadorCopias
+```text
+copy-verifier/
+├── CMakeLists.txt
+├── CMakePresets.json
+├── .clang-format
+├── .clang-tidy
+├── .github/                 # CI, release workflows, templates, dependabot
+├── src/
+│   ├── main.cpp
+│   ├── core/                # Business logic (no GUI, static library)
+│   ├── ui/                  # UI controllers (translation manager)
+│   └── qml/                 # QML module (CopyVerifier) and components/
+├── platform/                # OS-specific code (Linux/Windows)
+├── translations/            # copy-verifier_es.ts, copy-verifier_ca.ts
+├── assets/icons/            # Source icons (svg, png, ico)
+├── packaging/               # Desktop entry, AppStream XML, build/deploy scripts
+├── installer/               # Windows NSIS installer script
+├── tests/core/              # Qt Test unit tests
+└── scripts/                 # Helper CLI verification script
 ```
 
-## Modo línea de comandos
+## Build and test
 
 ```bash
-./build/VerificadorCopias --verificar ORIGEN DESTINO [--hash]
+cmake --preset release
+cmake --build --preset release
+./build/release/copy-verifier
 ```
 
-Códigos de salida: `0` = sin incidencias, `1` = hay incidencias, `2` = error.
+Development build with tests:
 
-## Notas
+```bash
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev
+```
 
-- La comparación es de solo lectura: no borra ni modifica archivos.
-- Por defecto compara por tamaño; la opción SHA-256 compara contenido.
-- En servicios en la nube se compara la carpeta local sincronizada, no la API remota.
+## CLI mode
 
-## Licencia
+```bash
+./build/release/copy-verifier --verificar ORIGIN DESTINATION [--hash] [--excluir-ocultos]
+```
 
-Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo [LICENSE](LICENSE).
+Exit codes: `0` = no issues, `1` = issues found, `2` = error.
 
-## Autor y contacto
+## Packaging
 
-- Autor: Juan Miguel Martin
-- Contacto: diocesis.hispaniarum7@gmail.com
+Artifacts are written to `dist/`:
+
+- Linux AppImage: `./packaging/build-appimage.sh`
+- Windows portable ZIP and NSIS installer (cross-compiled from Linux): `./packaging/build-windows.sh`
+- Windows installer (on Windows with NSIS): `packaging/build-windows-installer.ps1`
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE).
+
+## Author & contact
+
+- Juan Miguel Martin
+- diocesis.hispaniarum7@gmail.com

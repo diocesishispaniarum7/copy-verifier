@@ -31,7 +31,7 @@ RowLayout {
         }
     }
 
-    Boton {
+    AppButton {
         id: botonExaminar
         text: "…"
         Layout.preferredWidth: 42

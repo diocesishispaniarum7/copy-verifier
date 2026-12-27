@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Copy Verifier
+GenericName=Backup verifier
+GenericName[es]=Verificador de respaldos
+GenericName[ca]=Verificador de còpies de seguretat
+Comment=Check that your backup is complete and valid
+Comment[es]=Comprueba que una copia de seguridad esté completa y sea válida
+Comment[ca]=Comprova que una còpia de seguretat estigui completa i sigui vàlida
+Exec=copy-verifier
+Icon=io.github.diocesishispaniarum7.CopyVerifier
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=backup;verify;usb;drive;onedrive;copia;respaldo;verificar;còpia;seguretat;
+StartupNotify=true
+StartupWMClass=io.github.diocesishispaniarum7.CopyVerifier

@@ -7,9 +7,9 @@
 class QQmlEngine;
 class QTranslator;
 
-/* Gestiona el idioma de la interfaz. Los textos de la aplicación se escriben en
-   inglés (idioma base); al elegir español se instala un traductor que los
-   sustituye. El idioma elegido se recuerda entre ejecuciones. */
+/* Manages the interface language. Source strings are written in English;
+   selecting Spanish or Catalan installs the corresponding QTranslator.
+   The chosen language is persisted with QSettings. */
 class Traduccion : public QObject
 {
     Q_OBJECT
@@ -18,8 +18,7 @@ class Traduccion : public QObject
 public:
     static Traduccion &instancia();
 
-    // El motor QML es necesario para pedirle que vuelva a traducir la interfaz
-    // cuando cambia el idioma.
+    // Needed so the QML engine re-evaluates qsTr() bindings on change.
     void setMotor(QQmlEngine *motor);
 
     QString idioma() const { return m_idioma; }
@@ -29,7 +28,7 @@ public:
 
     Q_INVOKABLE void setIdioma(const QString &codigo);
 
-    // Aplica el idioma guardado en las preferencias del usuario.
+    // Applies the language stored in user settings (defaults to English).
     void cargarIdiomaGuardado();
 
 signals:

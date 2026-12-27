@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import VerificadorCopias
+import CopyVerifier
+import "components"
 
 ApplicationWindow {
     id: ventana
@@ -74,7 +75,7 @@ ApplicationWindow {
                 font.pixelSize: 10
             }
 
-            Boton {
+            AppButton {
                 text: "⚙ " + qsTr("Settings")
                 colorFondo: "#1e293b"
                 colorTexto: "#cbd5e1"
@@ -96,7 +97,7 @@ ApplicationWindow {
             wrapMode: Text.WordWrap
         }
 
-        Tarjeta {
+        VerifierPanel {
             id: panel
             titulo: qsTr("Verify copy")
             descripcion: qsTr("Compare a folder on your PC with another folder, a USB / external drive or your synced cloud.")
@@ -115,10 +116,10 @@ ApplicationWindow {
         }
     }
 
-    Settings {
+    SettingsDialog {
         id: ajustes
         onAbrirAcercaDe: acerca.open()
     }
 
-    AcercaDe { id: acerca }
+    AboutDialog { id: acerca }
 }

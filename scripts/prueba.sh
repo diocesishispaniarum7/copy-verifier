@@ -2,8 +2,8 @@
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BIN="${1:-$RAIZ/build/VerificadorCopias}"
-TMP="$(mktemp -d /tmp/verificador-prueba.XXXXXX)"
+BIN="${1:-$RAIZ/build/release/copy-verifier}"
+TMP="$(mktemp -d /tmp/copy-verifier-test.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/origen/subcarpeta" "$TMP/destino/subcarpeta"
@@ -20,15 +20,15 @@ printf 'xxxx'             > "$TMP/origen/mismo.bin"
 printf 'yyyy'             > "$TMP/destino/mismo.bin" # mismo tamaño, distinto contenido
 printf 'sobra'            > "$TMP/destino/extra.txt" # solo en destino
 
-echo "Directorio de prueba: $TMP"
+echo "Test directory: $TMP"
 echo
-echo "=== Verificación normal ==="
+echo "=== Standard verification ==="
 "$BIN" --verificar "$TMP/origen" "$TMP/destino" || true
 
 echo
-echo "=== Verificación con SHA-256 ==="
+echo "=== SHA-256 verification ==="
 "$BIN" --verificar "$TMP/origen" "$TMP/destino" --hash || true
 
 echo
-echo "=== Carpetas idénticas (debe dar 0 incidencias) ==="
+echo "=== Identical folders (expect 0 issues) ==="
 "$BIN" --verificar "$TMP/origen" "$TMP/origen" --hash || true

@@ -6,9 +6,9 @@
 #include <QTranslator>
 
 namespace {
-const QString kIdiomaPorDefecto = QStringLiteral("en");
-const QString kClaveIdioma = QStringLiteral("interfaz/idioma");
-}
+const QString kDefaultLanguage = QStringLiteral("en");
+const QString kLanguageSettingKey = QStringLiteral("interface/language");
+} // namespace
 
 Traduccion &Traduccion::instancia()
 {
@@ -28,19 +28,20 @@ void Traduccion::setMotor(QQmlEngine *motor)
 
 QStringList Traduccion::codigos() const
 {
-    return {QStringLiteral("en"), QStringLiteral("es")};
+    return {QStringLiteral("en"), QStringLiteral("es"), QStringLiteral("ca")};
 }
 
 QStringList Traduccion::nombres() const
 {
-    return {QStringLiteral("English"), QStringLiteral("Español")};
+    return {QStringLiteral("English"), QStringLiteral("Español"),
+            QStringLiteral("Català")};
 }
 
 void Traduccion::cargarIdiomaGuardado()
 {
-    QSettings ajustes;
-    const QString guardado = ajustes.value(kClaveIdioma, kIdiomaPorDefecto).toString();
-    m_idioma = codigos().contains(guardado) ? guardado : kIdiomaPorDefecto;
+    QSettings settings;
+    const QString saved = settings.value(kLanguageSettingKey, kDefaultLanguage).toString();
+    m_idioma = codigos().contains(saved) ? saved : kDefaultLanguage;
     aplicar();
 }
 
@@ -60,13 +61,13 @@ void Traduccion::aplicar()
         m_traductor = nullptr;
     }
 
-    // El inglés es el idioma base de los textos, así que no necesita traductor.
-    if (m_idioma == QLatin1String("es")) {
-        auto *traductor = new QTranslator(this);
-        if (traductor->load(QStringLiteral(":/i18n/VerificadorCopias_es.qm")))
-            m_traductor = traductor;
+    // English is the source language and needs no translator.
+    if (m_idioma == QLatin1String("es") || m_idioma == QLatin1String("ca")) {
+        auto *translator = new QTranslator(this);
+        if (translator->load(QStringLiteral(":/i18n/copy-verifier_") + m_idioma))
+            m_traductor = translator;
         else
-            delete traductor;
+            delete translator;
     }
 
     if (m_traductor)
@@ -75,8 +76,8 @@ void Traduccion::aplicar()
     if (m_motor)
         m_motor->retranslate();
 
-    QSettings ajustes;
-    ajustes.setValue(kClaveIdioma, m_idioma);
+    QSettings settings;
+    settings.setValue(kLanguageSettingKey, m_idioma);
 
     emit idiomaChanged();
 }

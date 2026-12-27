@@ -19,7 +19,8 @@ int ejecutarCli(const QStringList &args)
 {
     const int indice = args.indexOf(QStringLiteral("--verificar"));
     if (indice < 0 || indice + 2 >= args.size()) {
-        QTextStream(stderr) << "Usage: VerificadorCopias --verificar ORIGIN DESTINATION [--hash] [--excluir-ocultos]\n";
+        QTextStream(stderr)
+            << "Usage: copy-verifier --verificar ORIGIN DESTINATION [--hash] [--excluir-ocultos]\n";
         return 2;
     }
 
@@ -63,8 +64,8 @@ int ejecutarCli(const QStringList &args)
 
 int main(int argc, char *argv[])
 {
-    // Se detecta antes de crear la aplicación porque QCoreApplication::arguments()
-    // solo está disponible una vez existe la instancia.
+    // Detect CLI mode before constructing the application object because
+    // QCoreApplication::arguments() requires an existing instance.
     bool modoCli = false;
     for (int i = 1; i < argc; ++i) {
         if (QString::fromLocal8Bit(argv[i]) == QStringLiteral("--verificar"))
@@ -73,38 +74,55 @@ int main(int argc, char *argv[])
 
     if (modoCli) {
         QCoreApplication app(argc, argv);
-        app.setApplicationName(QStringLiteral("Copy Verifier"));
+        app.setApplicationName(QStringLiteral("copy-verifier"));
         return ejecutarCli(app.arguments());
     }
 
     QGuiApplication app(argc, argv);
-    app.setOrganizationName(QStringLiteral("VerificadorCopias"));
-    app.setApplicationName(QStringLiteral("Copy Verifier"));
-#ifdef VERIFICADOR_VERSION
-    app.setApplicationVersion(QStringLiteral(VERIFICADOR_VERSION));
+    app.setOrganizationName(QStringLiteral("io.github.diocesishispaniarum7"));
+    app.setOrganizationDomain(QStringLiteral("io.github.diocesishispaniarum7"));
+    app.setApplicationName(QStringLiteral("copy-verifier"));
+#ifdef APP_DISPLAY_NAME
+    QGuiApplication::setApplicationDisplayName(QStringLiteral(APP_DISPLAY_NAME));
+#else
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Copy Verifier"));
+#endif
+#ifdef APP_VERSION
+    app.setApplicationVersion(QStringLiteral(APP_VERSION));
 #else
     app.setApplicationVersion(QStringLiteral("2.0.0"));
 #endif
-    app.setWindowIcon(QIcon(QStringLiteral(":/iconos/packaging/icon.svg")));
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+#ifdef APP_DESKTOP_ID
+    QGuiApplication::setDesktopFileName(QStringLiteral(APP_DESKTOP_ID));
+#else
+    QGuiApplication::setDesktopFileName(
+        QStringLiteral("io.github.diocesishispaniarum7.CopyVerifier"));
+#endif
+#endif
 
-    // Estilo uniforme e independiente de la plataforma. Los colores del texto de
-    // los controles se fijan con la paleta clara definida en QML (Main.qml y el
-    // window de detalle en Tarjeta.qml), para que las letras sean legibles aunque
-    // el sistema use un tema oscuro.
+    QIcon appIcon;
+#ifdef APP_ICON_NAME
+    appIcon = QIcon::fromTheme(QStringLiteral(APP_ICON_NAME));
+#endif
+    if (appIcon.isNull())
+        appIcon = QIcon(QStringLiteral(":/icons/app.svg"));
+    QGuiApplication::setWindowIcon(appIcon);
+
+    // Uniform cross-platform style paired with the fixed light palette in QML.
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
-    qmlRegisterType<Verificador>("VerificadorCopias", 1, 0, "Verificador");
-    qmlRegisterType<ResultadosModelo>("VerificadorCopias", 1, 0, "ModeloResultados");
-    qmlRegisterSingletonInstance("VerificadorCopias", 1, 0, "Sistemas",
+    qmlRegisterType<Verificador>("CopyVerifier", 1, 0, "Verificador");
+    qmlRegisterType<ResultadosModelo>("CopyVerifier", 1, 0, "ModeloResultados");
+    qmlRegisterSingletonInstance("CopyVerifier", 1, 0, "Sistemas",
                                  &Sistemas::instancia());
-    qmlRegisterSingletonInstance("VerificadorCopias", 1, 0, "AppInfo",
+    qmlRegisterSingletonInstance("CopyVerifier", 1, 0, "AppInfo",
                                  &AppInfo::instancia());
-    qmlRegisterSingletonInstance("VerificadorCopias", 1, 0, "Traduccion",
+    qmlRegisterSingletonInstance("CopyVerifier", 1, 0, "Traduccion",
                                  &Traduccion::instancia());
 
     QQmlApplicationEngine engine;
-    // El idioma guardado se aplica antes de cargar la interfaz para que los
-    // textos se muestren ya en el idioma elegido.
+    // Apply the saved language before loading QML so initial text matches it.
     Traduccion::instancia().setMotor(&engine);
     Traduccion::instancia().cargarIdiomaGuardado();
     QObject::connect(&engine, &QQmlEngine::warnings, &app,
@@ -118,10 +136,8 @@ int main(int argc, char *argv[])
                                              << url.toString() << '\n';
                          QCoreApplication::exit(-1);
                      }, Qt::QueuedConnection);
-    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
 
-    if (engine.rootObjects().isEmpty())
-        return -1;
+    engine.loadFromModule(QStringLiteral("CopyVerifier"), QStringLiteral("Main"));
 
     return app.exec();
 }

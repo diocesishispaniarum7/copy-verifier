@@ -1,4 +1,4 @@
-# Toolchain para compilar VerificadorCopias para Windows 11 x86_64 desde Linux
+# Toolchain para compilar copy-verifier para Windows 11 x86_64 desde Linux
 # con el paquete mingw64-qt6-qtbase / mingw64-qt6-qtdeclarative de Fedora.
 # (El wrapper x86_64-w64-mingw32-qt6-cmake de Fedora apunta a un archivo
 # qt.toolchain.cmake que no viene incluido en el paquete.)

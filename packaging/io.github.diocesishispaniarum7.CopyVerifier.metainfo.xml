@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.diocesishispaniarum7.CopyVerifier</id>
+  <name>Copy Verifier</name>
+  <summary>Check that your backup is complete and valid</summary>
+  <summary xml:lang="es">Comprueba que una copia de seguridad esté completa y sea válida</summary>
+  <summary xml:lang="ca">Comprova que una còpia de seguretat estigui completa i sigui vàlida</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>
+      Copy Verifier is a read-only desktop application that compares a source
+      folder with a backup target (another folder, a USB/external drive, or a
+      synced cloud folder) and reports missing files, extra files, size
+      mismatches, empty files, read errors, and optional SHA-256 content
+      differences.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.diocesishispaniarum7.CopyVerifier.desktop</launchable>
+  <url type="homepage">https://github.com/diocesishispaniarum7/copy-verifier</url>
+  <developer id="io.github.diocesishispaniarum7">
+    <name>Juan Miguel Martin</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="2.0.0" date="2026-12-27">
+      <description>
+        <p>Renamed to Copy Verifier (copy-verifier), aligned project layout and CMake build with the Qt 6 guide, added Catalan alongside English (default) and Spanish, and added unit tests and CI workflows.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-12-21">
+      <description>
+        <p>Initial release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

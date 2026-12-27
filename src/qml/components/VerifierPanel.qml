@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs.quickimpl as Dialogs
-import VerificadorCopias
+import CopyVerifier
 
 Rectangle {
     id: tarjeta
@@ -75,7 +75,7 @@ Rectangle {
                 font.pixelSize: 11
                 color: "#475569"
             }
-            Campo {
+            FolderField {
                 id: campoInforme
                 Layout.fillWidth: true
                 texto: "report.txt"
@@ -113,7 +113,7 @@ Rectangle {
                 font.pixelSize: 11
                 color: "#475569"
             }
-            Campo {
+            FolderField {
                 id: campoDetalle
                 Layout.fillWidth: true
                 texto: "detail.txt"
@@ -176,7 +176,7 @@ Rectangle {
                     elide: Text.ElideRight
                 }
 
-                Boton {
+                AppButton {
                     text: qsTr("Save .txt")
                     colorFondo: "#f1f5f9"
                     colorTexto: "#475569"
@@ -472,7 +472,7 @@ Rectangle {
             currentIndex: 0
         }
 
-        Campo {
+        FolderField {
             placeholder: esWindows ? "C:\\Users\\user\\Documents…" : "/home/user/Documents…"
             texto: ver.origen
             onTextoChanged: ver.origen = texto
@@ -525,7 +525,7 @@ Rectangle {
                 }
             }
 
-            Boton {
+            AppButton {
                 text: "↻"
                 Layout.preferredWidth: 42
                 colorFondo: "#e2e8f0"
@@ -547,7 +547,7 @@ Rectangle {
 
         // Ruta editable del destino en todos los modos: permite ver y elegir
         // una carpeta concreta dentro del USB, no solo la raíz de la unidad.
-        Campo {
+        FolderField {
             Layout.fillWidth: true
             placeholder: tarjeta.modo === 1
                     ? (esWindows ? "E:\\Backup…" : "/media/usb/Backup…")
@@ -607,7 +607,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8
 
-            Boton {
+            AppButton {
                 id: botonVerificar
                 Layout.preferredWidth: 180
                 text: ver.ocupado ? qsTr("Cancel verification") : qsTr("Verify copy")
@@ -616,7 +616,7 @@ Rectangle {
                 onClicked: ver.ocupado ? ver.cancelar() : ver.verificar()
             }
 
-            Boton {
+            AppButton {
                 text: qsTr("Clear")
                 colorFondo: "#f1f5f9"
                 colorTexto: "#475569"
@@ -661,12 +661,12 @@ Rectangle {
             rowSpacing: 6
             columnSpacing: 6
 
-            Chip { etiqueta: qsTr("OK"); numero: ver.correctos; acento: "#16a34a"; onPulsado: abrirDetalle(0, qsTr("OK")) }
-            Chip { etiqueta: qsTr("Missing"); numero: ver.faltan; acento: "#dc2626"; onPulsado: abrirDetalle(1, qsTr("Missing in target")) }
-            Chip { etiqueta: qsTr("Only target"); numero: ver.extras; acento: "#ea580c"; onPulsado: abrirDetalle(2, qsTr("Only in target")) }
-            Chip { etiqueta: qsTr("Size"); numero: ver.tamanos; acento: "#dc2626"; onPulsado: abrirDetalle(3, qsTr("Size mismatch")) }
-            Chip { etiqueta: qsTr("Empty"); numero: ver.vacios; acento: "#ea580c"; onPulsado: abrirDetalle(4, qsTr("Empty files")) }
-            Chip { etiqueta: qsTr("Content"); numero: ver.contenidos; acento: "#dc2626"; onPulsado: abrirDetalle(5, qsTr("Content mismatch")) }
+            SummaryChip { etiqueta: qsTr("OK"); numero: ver.correctos; acento: "#16a34a"; onPulsado: abrirDetalle(0, qsTr("OK")) }
+            SummaryChip { etiqueta: qsTr("Missing"); numero: ver.faltan; acento: "#dc2626"; onPulsado: abrirDetalle(1, qsTr("Missing in target")) }
+            SummaryChip { etiqueta: qsTr("Only target"); numero: ver.extras; acento: "#ea580c"; onPulsado: abrirDetalle(2, qsTr("Only in target")) }
+            SummaryChip { etiqueta: qsTr("Size"); numero: ver.tamanos; acento: "#dc2626"; onPulsado: abrirDetalle(3, qsTr("Size mismatch")) }
+            SummaryChip { etiqueta: qsTr("Empty"); numero: ver.vacios; acento: "#ea580c"; onPulsado: abrirDetalle(4, qsTr("Empty files")) }
+            SummaryChip { etiqueta: qsTr("Content"); numero: ver.contenidos; acento: "#dc2626"; onPulsado: abrirDetalle(5, qsTr("Content mismatch")) }
         }
 
         // Lista de resultados
@@ -778,7 +778,7 @@ Rectangle {
             }
         }
 
-        Boton {
+        AppButton {
             Layout.fillWidth: true
             text: qsTr("Save report (.txt)")
             colorFondo: "#f1f5f9"

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import VerificadorCopias
+import CopyVerifier
 
 /* Preferencias de la aplicación: idioma de la interfaz y acceso a la
    información del programa (Acerca de). */
@@ -58,7 +58,7 @@ Popup {
                 }
             }
 
-            Boton {
+            AppButton {
                 text: "✕"
                 Layout.preferredWidth: 38
                 colorFondo: "#f1f5f9"
@@ -155,7 +155,7 @@ Popup {
                         }
                     }
 
-                    Boton {
+                    AppButton {
                         text: qsTr("OPEN")
                         Layout.preferredWidth: 110
                         colorFondo: "#e6eeff"
@@ -187,7 +187,7 @@ Popup {
 
             Item { Layout.fillWidth: true }
 
-            Boton {
+            AppButton {
                 text: qsTr("CLOSE")
                 Layout.preferredWidth: 110
                 colorFondo: "#2563eb"

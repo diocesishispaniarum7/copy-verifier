@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import VerificadorCopias
+import CopyVerifier
 
 /* Información del programa, tecnologías utilizadas y condiciones de uso. */
 Popup {
@@ -57,7 +57,7 @@ Popup {
                 }
             }
 
-            Boton {
+            AppButton {
                 text: "✕"
                 Layout.preferredWidth: 38
                 colorFondo: "#f1f5f9"
@@ -113,7 +113,7 @@ Popup {
                                 Layout.preferredWidth: 72
                                 Layout.preferredHeight: 72
                                 Layout.alignment: Qt.AlignVCenter
-                                source: "qrc:/iconos/packaging/icon.png"
+                                source: "qrc:/icons/app.png"
                                 sourceSize.width: 144
                                 sourceSize.height: 144
                                 fillMode: Image.PreserveAspectFit
@@ -217,7 +217,7 @@ Popup {
                                 Layout.fillWidth: true
                                 spacing: 8
 
-                                Enlace {
+                                LinkLabel {
                                     text: qsTr("Qt website")
                                     url: "https://www.qt.io/"
                                 }
@@ -226,7 +226,7 @@ Popup {
                                     color: "#64748b"
                                     font.pixelSize: 12
                                 }
-                                Enlace {
+                                LinkLabel {
                                     text: qsTr("QML documentation")
                                     url: "https://doc.qt.io/qt-6/qmlapplications.html"
                                 }
@@ -280,7 +280,7 @@ Popup {
                                     color: "#64748b"
                                     font.pixelSize: 12
                                 }
-                                Enlace {
+                                LinkLabel {
                                     text: AppInfo.email
                                     url: "mailto:" + AppInfo.email
                                 }
@@ -372,7 +372,7 @@ Popup {
                 wrapMode: Text.WordWrap
             }
 
-            Boton {
+            AppButton {
                 text: qsTr("CLOSE")
                 Layout.preferredWidth: 110
                 colorFondo: "#2563eb"
