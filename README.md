@@ -50,6 +50,12 @@ copy-verifier/
 └── scripts/                 # Helper CLI verification script
 ```
 
+## Requirements
+
+- Qt 6.7 or newer (Core, Gui, Qml, Quick, QuickControls2, QuickDialogs2, Concurrent, LinguistTools)
+- CMake 3.21 or newer and Ninja
+- C++17 compiler
+
 ## Build and test
 
 ```bash
@@ -64,6 +70,7 @@ Development build with tests:
 cmake --preset dev
 cmake --build --preset dev
 ctest --preset dev
+clang-format --style=file --dry-run -Werror $(git ls-files '*.cpp' '*.h')
 ```
 
 ## CLI mode

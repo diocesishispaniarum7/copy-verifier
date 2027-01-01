@@ -41,3 +41,19 @@ jobs:
 
       - name: Test
         run: ctest --preset ci
+
+  format:
+    name: Format check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: |
+          python3 -m venv /tmp/cf-venv
+          /tmp/cf-venv/bin/pip install 'clang-format==18.1.8'
+
+      - name: Check formatting
+        run: /tmp/cf-venv/bin/clang-format --style=file --dry-run -Werror $(git ls-files '*.cpp' '*.h')

@@ -6,80 +6,70 @@
 #include <QVariantMap>
 #include <QtConcurrent>
 
-Verificador::Verificador(QObject *parent)
-    : QObject(parent)
-{
+Verificador::Verificador(QObject* parent)
+    : QObject(parent) {
     m_estado = tr("Ready to verify");
-    connect(&m_watcher, &QFutureWatcher<InformeComparacion>::finished,
-            this, &Verificador::alTerminar);
-    connect(this, &Verificador::progresoCambiado,
-            this, &Verificador::setProgreso, Qt::QueuedConnection);
+    connect(&m_watcher, &QFutureWatcher<InformeComparacion>::finished, this,
+            &Verificador::alTerminar);
+    connect(this, &Verificador::progresoCambiado, this, &Verificador::setProgreso,
+            Qt::QueuedConnection);
 }
 
-void Verificador::setOrigen(const QString &value)
-{
+void Verificador::setOrigen(const QString& value) {
     if (m_origen == value)
         return;
     m_origen = value;
     emit origenChanged();
 }
 
-void Verificador::setDestino(const QString &value)
-{
+void Verificador::setDestino(const QString& value) {
     if (m_destino == value)
         return;
     m_destino = value;
     emit destinoChanged();
 }
 
-void Verificador::setVerificarContenido(bool value)
-{
+void Verificador::setVerificarContenido(bool value) {
     if (m_verificarContenido == value)
         return;
     m_verificarContenido = value;
     emit verificarContenidoChanged();
 }
 
-void Verificador::setExcluirOcultos(bool value)
-{
+void Verificador::setExcluirOcultos(bool value) {
     if (m_excluirOcultos == value)
         return;
     m_excluirOcultos = value;
     emit excluirOcultosChanged();
 }
 
-void Verificador::setSoloProblemas(bool value)
-{
+void Verificador::setSoloProblemas(bool value) {
     m_resultados.setSoloProblemas(value);
     emit soloProblemasChanged();
 }
 
-void Verificador::setOcupado(bool value)
-{
+void Verificador::setOcupado(bool value) {
     if (m_ocupado == value)
         return;
     m_ocupado = value;
     emit ocupadoChanged();
 }
 
-void Verificador::setProgreso(int value)
-{
+void Verificador::setProgreso(int value) {
     if (m_progreso == value)
         return;
     m_progreso = value;
     emit progresoChanged();
 }
 
-void Verificador::setEstado(const QString &value)
-{
+void Verificador::setEstado(const QString& value) {
     if (m_estado == value)
         return;
     m_estado = value;
     emit estadoChanged();
 }
 
-void Verificador::verificar()
-{
+void Verificador::verificar() {
     if (m_watcher.isRunning())
         return;
 
@@ -106,25 +96,23 @@ void Verificador::verificar()
     const bool conHash = m_verificarContenido;
     const bool sinOcultos = m_excluirOcultos;
 
-    QFuture<InformeComparacion> future = QtConcurrent::run([this, origen, destino, conHash, sinOcultos]() {
-        return compararCarpetas(
-            origen, destino, {conHash, sinOcultos},
-            [this](int p) { emit progresoCambiado(p); },
-            [this]() { return m_cancelado.load(); });
-    });
+    QFuture<InformeComparacion> future =
+        QtConcurrent::run([this, origen, destino, conHash, sinOcultos]() {
+            return compararCarpetas(
+                origen, destino, {conHash, sinOcultos}, [this](int p) { emit progresoCambiado(p); },
+                [this]() { return m_cancelado.load(); });
+        });
     m_watcher.setFuture(future);
 }
 
-void Verificador::cancelar()
-{
+void Verificador::cancelar() {
     if (!m_watcher.isRunning())
         return;
     m_cancelado = true;
     setEstado(tr("Cancelling…"));
 }
 
-void Verificador::limpiar()
-{
+void Verificador::limpiar() {
     if (m_watcher.isRunning()) {
         cancelar();
         m_descartarResultado = true;
@@ -137,8 +125,7 @@ void Verificador::limpiar()
     emit informeChanged();
 }
 
-void Verificador::alTerminar()
-{
+void Verificador::alTerminar() {
     m_informe = m_watcher.result();
 
     if (m_descartarResultado) {
@@ -159,19 +146,18 @@ void Verificador::alTerminar()
         setEstado(tr("Error"));
         setProgreso(0);
     } else {
-        setEstado(m_informe.hayProblemas()
-                      ? tr("Completed · issues found")
-                      : tr("Completed · all good"));
+        setEstado(m_informe.hayProblemas() ? tr("Completed · issues found")
+                                           : tr("Completed · all good"));
     }
 
     m_resultados.setItems(m_informe.items);
     setOcupado(false);
     emit informeChanged();
-    emit verificacionTerminada(m_informe.hayProblemas() && !m_informe.cancelado && m_informe.error.isEmpty());
+    emit verificacionTerminada(m_informe.hayProblemas() && !m_informe.cancelado &&
+                               m_informe.error.isEmpty());
 }
 
-bool Verificador::exportarInforme(const QString &ruta)
-{
+bool Verificador::exportarInforme(const QString& ruta) {
     if (ruta.isEmpty())
         return false;
 
@@ -187,8 +173,7 @@ bool Verificador::exportarInforme(const QString &ruta)
     out << tr("Target:  ") << m_destino << '\n';
     out << tr("Content mode: ")
         << (m_verificarContenido ? QStringLiteral("SHA-256") : tr("size only")) << '\n';
-    out << tr("Hidden files: ")
-        << (m_excluirOcultos ? tr("excluded") : tr("included")) << '\n';
+    out << tr("Hidden files: ") << (m_excluirOcultos ? tr("excluded") : tr("included")) << '\n';
 
     if (!m_informe.error.isEmpty())
         out << QStringLiteral("\nERROR: ") << m_informe.error << '\n';
@@ -209,9 +194,9 @@ bool Verificador::exportarInforme(const QString &ruta)
     out << tr("\nDETAIL\n");
     out << QStringLiteral("-------\n");
     const QVector<ResultadoItem> items = m_resultados.items();
-    for (const ResultadoItem &item : items) {
-        out << '[' << ResultadosModelo::texto(item.tipo) << QStringLiteral("] ")
-            << item.ruta << QStringLiteral(" — ") << item.detalle << '\n';
+    for (const ResultadoItem& item : items) {
+        out << '[' << ResultadosModelo::texto(item.tipo) << QStringLiteral("] ") << item.ruta
+            << QStringLiteral(" — ") << item.detalle << '\n';
     }
 
     out.flush();
@@ -220,11 +205,10 @@ bool Verificador::exportarInforme(const QString &ruta)
     return correcto;
 }
 
-QVariantList Verificador::itemsDeTipo(int tipo) const
-{
+QVariantList Verificador::itemsDeTipo(int tipo) const {
     QVariantList resultado;
     const auto buscado = static_cast<TipoResultado>(tipo);
-    for (const ResultadoItem &item : m_informe.items) {
+    for (const ResultadoItem& item : m_informe.items) {
         if (item.tipo != buscado)
             continue;
         QVariantMap fila;
@@ -238,8 +222,7 @@ QVariantList Verificador::itemsDeTipo(int tipo) const
     return resultado;
 }
 
-bool Verificador::exportarTipo(const QString &ruta, int tipo) const
-{
+bool Verificador::exportarTipo(const QString& ruta, int tipo) const {
     if (ruta.isEmpty())
         return false;
 
@@ -259,14 +242,14 @@ bool Verificador::exportarTipo(const QString &ruta, int tipo) const
     out << tr("Target:  ") << m_destino << '\n';
 
     int contador = 0;
-    for (const ResultadoItem &item : m_informe.items)
+    for (const ResultadoItem& item : m_informe.items)
         if (item.tipo == buscado)
             ++contador;
 
     out << tr("Items:   ") << contador << "\n\n";
     out << tr("\nDETAIL\n");
     out << QStringLiteral("-------\n");
-    for (const ResultadoItem &item : m_informe.items) {
+    for (const ResultadoItem& item : m_informe.items) {
         if (item.tipo != buscado)
             continue;
         out << item.ruta << QStringLiteral(" — ") << item.detalle << '\n';

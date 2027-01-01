@@ -1,30 +1,29 @@
 #pragma once
 
+#include "comparador.h"
+#include "resultadosmodelo.h"
+
 #include <QFutureWatcher>
 #include <QObject>
 #include <QString>
 #include <QVariantList>
 #include <atomic>
 
-#include "comparador.h"
-#include "resultadosmodelo.h"
-
-class Verificador : public QObject
-{
+class Verificador : public QObject {
     Q_OBJECT
 
     Q_PROPERTY(QString origen READ origen WRITE setOrigen NOTIFY origenChanged)
     Q_PROPERTY(QString destino READ destino WRITE setDestino NOTIFY destinoChanged)
-    Q_PROPERTY(bool verificarContenido READ verificarContenido
-               WRITE setVerificarContenido NOTIFY verificarContenidoChanged)
-    Q_PROPERTY(bool excluirOcultos READ excluirOcultos
-               WRITE setExcluirOcultos NOTIFY excluirOcultosChanged)
+    Q_PROPERTY(bool verificarContenido READ verificarContenido WRITE setVerificarContenido NOTIFY
+                   verificarContenidoChanged)
+    Q_PROPERTY(bool excluirOcultos READ excluirOcultos WRITE setExcluirOcultos NOTIFY
+                   excluirOcultosChanged)
     Q_PROPERTY(bool ocupado READ ocupado NOTIFY ocupadoChanged)
     Q_PROPERTY(int progreso READ getProgreso NOTIFY progresoChanged)
     Q_PROPERTY(QString estado READ estado NOTIFY estadoChanged)
-    Q_PROPERTY(ResultadosModelo *resultados READ resultados CONSTANT)
-    Q_PROPERTY(bool soloProblemas READ soloProblemas WRITE setSoloProblemas
-               NOTIFY soloProblemasChanged)
+    Q_PROPERTY(ResultadosModelo* resultados READ resultados CONSTANT)
+    Q_PROPERTY(
+        bool soloProblemas READ soloProblemas WRITE setSoloProblemas NOTIFY soloProblemasChanged)
 
     Q_PROPERTY(int totalOrigen READ totalOrigen NOTIFY informeChanged)
     Q_PROPERTY(int totalDestino READ totalDestino NOTIFY informeChanged)
@@ -39,7 +38,7 @@ class Verificador : public QObject
     Q_PROPERTY(QString ultimoError READ ultimoError NOTIFY informeChanged)
 
 public:
-    explicit Verificador(QObject *parent = nullptr);
+    explicit Verificador(QObject* parent = nullptr);
 
     QString origen() const { return m_origen; }
     QString destino() const { return m_destino; }
@@ -48,7 +47,7 @@ public:
     bool ocupado() const { return m_ocupado; }
     int getProgreso() const { return m_progreso; }
     QString estado() const { return m_estado; }
-    ResultadosModelo *resultados() { return &m_resultados; }
+    ResultadosModelo* resultados() { return &m_resultados; }
 
     bool soloProblemas() const { return m_resultados.soloProblemas(); }
     void setSoloProblemas(bool value);
@@ -65,17 +64,17 @@ public:
     bool hayProblemas() const { return m_informe.hayProblemas(); }
     QString ultimoError() const { return m_informe.error; }
 
-    void setOrigen(const QString &value);
-    void setDestino(const QString &value);
+    void setOrigen(const QString& value);
+    void setDestino(const QString& value);
     void setVerificarContenido(bool value);
     void setExcluirOcultos(bool value);
 
     Q_INVOKABLE void verificar();
     Q_INVOKABLE void cancelar();
     Q_INVOKABLE void limpiar();
-    Q_INVOKABLE bool exportarInforme(const QString &ruta);
+    Q_INVOKABLE bool exportarInforme(const QString& ruta);
     Q_INVOKABLE QVariantList itemsDeTipo(int tipo) const;
-    Q_INVOKABLE bool exportarTipo(const QString &ruta, int tipo) const;
+    Q_INVOKABLE bool exportarTipo(const QString& ruta, int tipo) const;
 
 signals:
     void origenChanged();
@@ -96,7 +95,7 @@ private slots:
 private:
     void setOcupado(bool value);
     void setProgreso(int value);
-    void setEstado(const QString &value);
+    void setEstado(const QString& value);
 
     QString m_origen;
     QString m_destino;

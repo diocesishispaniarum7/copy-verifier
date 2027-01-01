@@ -19,7 +19,8 @@ set(APP_ICON_NAME "${APP_DESKTOP_ID}")
 option(COPY_VERIFIER_DEPLOY_QT
     "Generate and install the Qt QML deployment script" ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS
+# I18N_TRANSLATED_LANGUAGES requires Qt 6.7 or newer.
+find_package(Qt6 6.7 REQUIRED COMPONENTS
     Core
     Gui
     Qml
@@ -29,7 +30,7 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS
     Concurrent
     LinguistTools)
 
-qt_standard_project_setup(REQUIRES 6.5
+qt_standard_project_setup(REQUIRES 6.7
     I18N_SOURCE_LANGUAGE en
     I18N_TRANSLATED_LANGUAGES es ca)
 
@@ -64,6 +65,8 @@ qt_add_executable(copy-verifier
     src/main.cpp
     src/ui/traduccion.h
     src/ui/traduccion.cpp
+    platform/entorno.h
+    platform/entorno.cpp
     platform/sistemas.h
     platform/sistemas.cpp)
 
