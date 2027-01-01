@@ -2,8 +2,13 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 namespace {
 
@@ -14,6 +19,17 @@ void writeFile(const QString& path, const QByteArray& data) {
     QVERIFY2(file.open(QIODevice::WriteOnly), qPrintable(path));
     QCOMPARE(file.write(data), data.size());
     file.close();
+}
+
+void markHidden(const QString& path) {
+#ifdef Q_OS_WIN
+    // On Windows, a leading dot alone does not hide a file: the Hidden
+    // attribute must be set for QDir::Hidden filtering to apply.
+    SetFileAttributesW(QFileInfo(path).absoluteFilePath().toStdWString().c_str(),
+                       FILE_ATTRIBUTE_HIDDEN);
+#else
+    Q_UNUSED(path);
+#endif
 }
 
 class CurrentDirGuard {
@@ -100,7 +116,9 @@ private slots:
 
         writeFile(src + QStringLiteral("/visible.txt"), "ok");
         writeFile(dst + QStringLiteral("/visible.txt"), "ok");
-        writeFile(src + QStringLiteral("/.hidden"), "secret");
+        const QString hidden = src + QStringLiteral("/.hidden");
+        writeFile(hidden, "secret");
+        markHidden(hidden);
 
         const InformeComparacion included =
             compararCarpetas(src, dst, {false, false}, nullptr, nullptr);

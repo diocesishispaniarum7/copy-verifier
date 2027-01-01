@@ -45,7 +45,7 @@ jobs:
         run: cmake --build --preset ci --parallel
 
       - name: Test
-        run: ctest --preset ci
+        run: ctest --preset ci --output-on-failure
 
   format:
     name: Format check
