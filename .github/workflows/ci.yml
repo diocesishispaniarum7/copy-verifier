@@ -34,8 +34,12 @@ jobs:
           # qtdeclarative is part of the base aqt package; passing it in
           # modules makes aqt fail to resolve the package list.
 
+      - name: Set up MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Configure
-        run: cmake --preset ci
+        run: cmake --preset ci ${{ runner.os == 'Windows' && '-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl' || '' }}
 
       - name: Build
         run: cmake --build --preset ci --parallel
