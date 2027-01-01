@@ -31,7 +31,8 @@ jobs:
         with:
           version: ${{ matrix.qt }}
           cache: true
-          modules: 'qtdeclarative'
+          # qtdeclarative is part of the base aqt package; passing it in
+          # modules makes aqt fail to resolve the package list.
 
       - name: Configure
         run: cmake --preset ci
