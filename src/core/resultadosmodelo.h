@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QString>
 #include <QVector>
 
 enum class TipoResultado {
@@ -19,12 +20,11 @@ struct ResultadoItem {
     QString detalle;
 };
 
-class ResultadosModelo : public QAbstractListModel
-{
+class ResultadosModelo : public QAbstractListModel {
     Q_OBJECT
 
-    Q_PROPERTY(bool soloProblemas READ soloProblemas WRITE setSoloProblemas
-               NOTIFY soloProblemasChanged)
+    Q_PROPERTY(
+        bool soloProblemas READ soloProblemas WRITE setSoloProblemas NOTIFY soloProblemasChanged)
     Q_PROPERTY(int total READ total NOTIFY totalChanged)
 
 public:
@@ -39,10 +39,10 @@ public:
     };
     Q_ENUM(Roles)
 
-    explicit ResultadosModelo(QObject *parent = nullptr);
+    explicit ResultadosModelo(QObject* parent = nullptr);
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+    int rowCount(const QModelIndex& parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex& index, int role = Qt::DisplayRole) const override;
     QHash<int, QByteArray> roleNames() const override;
 
     bool soloProblemas() const;
@@ -50,7 +50,7 @@ public:
     int total() const;
 
     QVector<ResultadoItem> items() const { return m_items; }
-    void setItems(const QVector<ResultadoItem> &items);
+    void setItems(const QVector<ResultadoItem>& items);
     void clear();
 
     static QString texto(TipoResultado tipo);

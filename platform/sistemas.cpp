@@ -18,38 +18,31 @@
 #include <windows.h>
 #endif
 
-Sistemas::Sistemas(QObject *parent)
-    : QObject(parent)
-{
-}
+Sistemas::Sistemas(QObject* parent)
+    : QObject(parent) {}
 
-Sistemas &Sistemas::instancia()
-{
+Sistemas& Sistemas::instancia() {
     static Sistemas instancia;
     return instancia;
 }
 
-QString Sistemas::directorioHome() const
-{
+QString Sistemas::directorioHome() const {
     return QDir::homePath();
 }
 
-bool Sistemas::existeCarpeta(const QString &ruta) const
-{
+bool Sistemas::existeCarpeta(const QString& ruta) const {
     const QString limpia = ruta.trimmed();
     return !limpia.isEmpty() && QFileInfo(limpia).isDir();
 }
 
-QUrl Sistemas::rutaAUrl(const QString &ruta) const
-{
+QUrl Sistemas::rutaAUrl(const QString& ruta) const {
     return QUrl::fromLocalFile(ruta.trimmed());
 }
 
 #ifndef Q_OS_WIN
 
 // /proc/mounts codifica los espacios como \040. Esta función los decodifica.
-static QString desescapar(QStringView valor)
-{
+static QString desescapar(QStringView valor) {
     QString salida;
     salida.reserve(valor.size());
     for (int i = 0; i < valor.size(); ++i) {
@@ -72,17 +65,15 @@ namespace {
 // Recorre el árbol de lsblk y añade los dispositivos extraíbles con sistema de
 // archivos, estén montados o no. `padreExtraible` propaga la condición de la
 // unidad física a sus particiones.
-void recogerExtraibles(const QJsonObject &nodo, QVariantList &resultado,
-                       QStringList &puntosVistos, bool padreExtraible)
-{
+void recogerExtraibles(const QJsonObject& nodo, QVariantList& resultado, QStringList& puntosVistos,
+                       bool padreExtraible) {
     const QString tipo = nodo.value(QStringLiteral("type")).toString();
     const bool removible = nodo.value(QStringLiteral("rm")).toBool();
     const QString transporte = nodo.value(QStringLiteral("tran")).toString();
-    const bool extraible = padreExtraible || removible
-            || transporte == QLatin1String("usb");
+    const bool extraible = padreExtraible || removible || transporte == QLatin1String("usb");
 
     const QJsonArray hijos = nodo.value(QStringLiteral("children")).toArray();
-    for (const QJsonValue &hijo : hijos)
+    for (const QJsonValue& hijo : hijos)
         recogerExtraibles(hijo.toObject(), resultado, puntosVistos, extraible);
 
     const QString nombre = nodo.value(QStringLiteral("name")).toString();
@@ -124,8 +115,7 @@ void recogerExtraibles(const QJsonObject &nodo, QVariantList &resultado,
 
 } // namespace
 
-QVariantList Sistemas::unidadesRemovibles() const
-{
+QVariantList Sistemas::unidadesRemovibles() const {
     QVariantList resultado;
     QStringList puntosVistos;
 
@@ -137,8 +127,8 @@ QVariantList Sistemas::unidadesRemovibles() const
     if (lsblk.waitForFinished(4000)) {
         const QJsonDocument doc = QJsonDocument::fromJson(lsblk.readAllStandardOutput());
         const QJsonArray dispositivos =
-                doc.object().value(QStringLiteral("blockdevices")).toArray();
-        for (const QJsonValue &valor : dispositivos)
+            doc.object().value(QStringLiteral("blockdevices")).toArray();
+        for (const QJsonValue& valor : dispositivos)
             recogerExtraibles(valor.toObject(), resultado, puntosVistos, false);
     }
 
@@ -148,10 +138,9 @@ QVariantList Sistemas::unidadesRemovibles() const
         return resultado;
 
     const QRegularExpression prefijo(QStringLiteral("^(/media/|/run/media/|/mnt/)"));
-    const QStringList sistemasIgnorados {
-        QStringLiteral("squashfs"), QStringLiteral("overlay"), QStringLiteral("proc"),
-        QStringLiteral("sysfs"), QStringLiteral("tmpfs"), QStringLiteral("devtmpfs")
-    };
+    const QStringList sistemasIgnorados{QStringLiteral("squashfs"), QStringLiteral("overlay"),
+                                        QStringLiteral("proc"),     QStringLiteral("sysfs"),
+                                        QStringLiteral("tmpfs"),    QStringLiteral("devtmpfs")};
 
     QTextStream flujo(&montajes);
     while (!flujo.atEnd()) {
@@ -185,33 +174,31 @@ QVariantList Sistemas::unidadesRemovibles() const
 
 #else // Q_OS_WIN
 
-static QString tamanoUnidad(qint64 bytes)
-{
+static QString tamanoUnidad(qint64 bytes) {
     if (bytes >= 1024LL * 1024 * 1024)
-        return QStringLiteral("%1 GB").arg(QLocale::c().toString(
-            double(bytes) / (1024.0 * 1024 * 1024), 'f', 1));
+        return QStringLiteral("%1 GB").arg(
+            QLocale::c().toString(double(bytes) / (1024.0 * 1024 * 1024), 'f', 1));
     if (bytes >= 1024 * 1024)
-        return QStringLiteral("%1 MB").arg(QLocale::c().toString(
-            double(bytes) / (1024 * 1024), 'f', 0));
+        return QStringLiteral("%1 MB").arg(
+            QLocale::c().toString(double(bytes) / (1024 * 1024), 'f', 0));
     return {};
 }
 
-QVariantList Sistemas::unidadesRemovibles() const
-{
+QVariantList Sistemas::unidadesRemovibles() const {
     QVariantList resultado;
     QStringList vistas;
 
     // En Windows las unidades extraíbles ya están montadas y asignadas a una
     // letra. QStorageInfo las enumera y GetDriveTypeW filtra las removibles
     // (USB, tarjetas SD, etc.), excluyendo discos fijos y de red.
-    for (const QStorageInfo &volumen : QStorageInfo::mountedVolumes()) {
+    for (const QStorageInfo& volumen : QStorageInfo::mountedVolumes()) {
         const QString ruta = QDir::toNativeSeparators(volumen.rootPath());
         if (ruta.isEmpty() || vistas.contains(ruta))
             continue;
         if (ruta.size() < 3 || ruta.at(1) != QLatin1Char(':'))
             continue;
 
-        const UINT tipo = GetDriveTypeW(reinterpret_cast<const wchar_t *>(ruta.utf16()));
+        const UINT tipo = GetDriveTypeW(reinterpret_cast<const wchar_t*>(ruta.utf16()));
         if (tipo != DRIVE_REMOVABLE)
             continue;
 
@@ -236,23 +223,17 @@ QVariantList Sistemas::unidadesRemovibles() const
 
 #endif // Q_OS_WIN
 
-QVariantList Sistemas::carpetasNube() const
-{
+QVariantList Sistemas::carpetasNube() const {
     const QString home = QDir::homePath();
-    const QStringList candidatas {
-        home + QStringLiteral("/Google Drive"),
-        home + QStringLiteral("/GoogleDrive"),
-        home + QStringLiteral("/Mi unidad"),
-        home + QStringLiteral("/Drive"),
-        home + QStringLiteral("/OneDrive"),
-        home + QStringLiteral("/OneDrive - Personal"),
-        home + QStringLiteral("/onedrive"),
-        home + QStringLiteral("/Dropbox")
-    };
+    const QStringList candidatas{
+        home + QStringLiteral("/Google Drive"), home + QStringLiteral("/GoogleDrive"),
+        home + QStringLiteral("/Mi unidad"),    home + QStringLiteral("/Drive"),
+        home + QStringLiteral("/OneDrive"),     home + QStringLiteral("/OneDrive - Personal"),
+        home + QStringLiteral("/onedrive"),     home + QStringLiteral("/Dropbox")};
 
     QVariantList resultado;
     QStringList vistas;
-    for (const QString &candidata : candidatas) {
+    for (const QString& candidata : candidatas) {
         const QFileInfo info(candidata);
         if (!info.isDir() || vistas.contains(candidata))
             continue;
@@ -268,8 +249,7 @@ QVariantList Sistemas::carpetasNube() const
     return resultado;
 }
 
-QString Sistemas::montarUnidad(const QString &dispositivo) const
-{
+QString Sistemas::montarUnidad(const QString& dispositivo) const {
 #ifdef Q_OS_WIN
     Q_UNUSED(dispositivo);
     // Windows monta automáticamente las unidades extraíbles al asignarles letra.

@@ -17,10 +17,8 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            qt_modules: 'qtdeclarative'
             cpack_generator: 'TGZ'
           - os: windows-latest
-            qt_modules: 'qtdeclarative'
             cpack_generator: 'ZIP'
 
     steps:
@@ -38,10 +36,14 @@ jobs:
         with:
           version: '6.8.0'
           cache: true
-          modules: ${{ matrix.qt_modules }}
+          # qtdeclarative is part of the base aqt package.
+
+      - name: Set up MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ runner.os == 'Windows' && '-DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl' || '' }}
 
       - name: Build
         run: cmake --build build --config Release --parallel

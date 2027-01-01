@@ -1,11 +1,11 @@
 #pragma once
 
+#include "resultadosmodelo.h"
+
 #include <QFileInfo>
 #include <QMap>
 #include <QString>
 #include <functional>
-
-#include "resultadosmodelo.h"
 
 struct OpcionesComparacion {
     bool verificarContenido = false;
@@ -26,15 +26,12 @@ struct InformeComparacion {
     bool cancelado = false;
     QString error;
 
-    bool hayProblemas() const
-    {
+    bool hayProblemas() const {
         return faltan || extras || tamanos || vacios || contenidos || errores;
     }
 };
 
-InformeComparacion compararCarpetas(
-    const QString &origen,
-    const QString &destino,
-    const OpcionesComparacion &opciones,
-    const std::function<void(int)> &progreso,
-    const std::function<bool()> &cancelado);
+InformeComparacion compararCarpetas(const QString& origen, const QString& destino,
+                                    const OpcionesComparacion& opciones,
+                                    const std::function<void(int)>& progreso,
+                                    const std::function<bool()>& cancelado);
